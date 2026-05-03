@@ -1,0 +1,81 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../lib/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Asset {
+  id             String        @id @default(cuid())
+  name           String
+  category       AssetCategory
+  amount         Float
+  currency       String        @default("IDR")
+  originalAmount Float?
+  notes          String?
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+  snapshots      AssetSnapshot[]
+}
+
+model AssetSnapshot {
+  id         String   @id @default(cuid())
+  assetId    String
+  amount     Float
+  recordedAt DateTime @default(now())
+  asset      Asset    @relation(fields: [assetId], references: [id], onDelete: Cascade)
+}
+
+model Transaction {
+  id          String          @id @default(cuid())
+  type        TransactionType
+  category    String
+  amount      Float
+  description String?
+  date        DateTime
+  createdAt   DateTime        @default(now())
+}
+
+model Goal {
+  id            String    @id @default(cuid())
+  name          String
+  targetAmount  Float
+  currentAmount Float     @default(0)
+  targetDate    DateTime?
+  notes         String?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+}
+
+enum AssetCategory {
+  TABUNGAN
+  SAHAM
+  REKSA_DANA
+  DEPOSITO
+  CRYPTO
+  PROPERTI
+  LAINNYA
+}
+
+enum TransactionType {
+  INCOME
+  EXPENSE
+}
+
+model ChallengeWeek {
+  id         String          @id @default(cuid())
+  weekNumber Int             @unique
+  status     ChallengeStatus @default(BELUM)
+  savedAt    DateTime?
+  notes      String?
+  createdAt  DateTime        @default(now())
+  updatedAt  DateTime        @updatedAt
+}
+
+enum ChallengeStatus {
+  BELUM
+  SUDAH
+  SKIP
+}
